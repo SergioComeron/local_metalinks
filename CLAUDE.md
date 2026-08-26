@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 Plugin local de Moodle (`local_metalinks`) para ver todas las relaciones de matriculación por metaenlace entre cursos, en grafo y en tabla, y detectar incidencias (ciclos, años cruzados, cadenas, duplicados, rotos, desactivados, origen visible).
 
 - **Repo:** `/Users/sergiocomeron/moodles/plugins/local_metalinks`
+- **Remoto:** `https://github.com/SergioComeron/local_metalinks` (`dev` para trabajo, `main` para release)
 - **Symlink 4.5:** `/Users/sergiocomeron/moodles/stable_405/moodle/local/metalinks`
 - **Página:** `/local/metalinks/index.php`
 - **Capacidades:** `local/metalinks:view`, `local/metalinks:manage`

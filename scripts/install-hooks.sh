@@ -21,4 +21,4 @@ chmod +x "${GIT_HOOKS_DIR}/pre-push"
 
 echo "✓ Hook pre-push instalado correctamente."
 echo "  - Code sniffer y PHPUnit se ejecutan antes de cada push."
-echo "  - En push a master: version.php se bumpa automáticamente y se commitea."
+echo "  - El release lo hace GitHub Actions en cada push a main."

@@ -2,37 +2,102 @@ name: Release
 
 on:
   push:
-    branches: [master]
+    branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    if: "${{ startsWith(github.event.head_commit.message, 'chore: bump version') }}"
-
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore: bump version') }}
     steps:
       - uses: actions/checkout@v4
         with:
-          path: metalinks
+          fetch-depth: 0
+          ref: main
 
-      - name: Get version from version.php
+      - name: Bump version
         id: version
         run: |
-          RELEASE=$(grep -E "release\s*=" metalinks/version.php | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
-          echo "release=$RELEASE" >> $GITHUB_OUTPUT
+          set -e
+          VERSION_FILE=version.php
+          CURRENT_RELEASE=$(grep -E '\$plugin->release' "${VERSION_FILE}" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          CURRENT_BUILD=$(grep -E '\$plugin->version' "${VERSION_FILE}" | grep -oE '[0-9]{10}')
+
+          git fetch --tags --quiet
+          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          if [ -n "${LAST_TAG}" ]; then
+            COMMITS=$(git log "${LAST_TAG}..HEAD" --pretty=format:"%s" --no-merges)
+          else
+            COMMITS=$(git log --pretty=format:"%s" --no-merges)
+          fi
+
+          BUMP=patch
+          if echo "${COMMITS}" | grep -Eq '^[Ff]eat[:(]'; then
+            BUMP=minor
+          fi
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "${CURRENT_RELEASE}"
+          MAJOR=${MAJOR:-0}
+          MINOR=${MINOR:-0}
+          PATCH=${PATCH:-0}
+          if [ "${BUMP}" = "minor" ]; then
+            MINOR=$((MINOR + 1))
+            PATCH=0
+          else
+            PATCH=$((PATCH + 1))
+          fi
+          NEW_RELEASE="${MAJOR}.${MINOR}.${PATCH}"
+
+          TODAY=$(date +%Y%m%d)
+          if [[ "${CURRENT_BUILD}" == ${TODAY}* ]]; then
+            SEQ="${CURRENT_BUILD: -2}"
+            NEW_BUILD="${TODAY}$(printf '%02d' $((10#$SEQ + 1)))"
+          else
+            NEW_BUILD="${TODAY}00"
+          fi
+
+          python3 - "${VERSION_FILE}" "${NEW_BUILD}" "${NEW_RELEASE}" << 'PY'
+          import re, sys
+          path, build, release = sys.argv[1], sys.argv[2], sys.argv[3]
+          text = open(path).read()
+          text = re.sub(r'(\$plugin->version\s*=\s*)\d+', rf'\g<1>{build}', text)
+          text = re.sub(r"(\$plugin->release\s*=\s*')[^']+", rf"\g<1>{release}", text)
+          open(path, 'w').write(text)
+          PY
+
+          echo "release=${NEW_RELEASE}" >> "${GITHUB_OUTPUT}"
+          echo "Bumped ${CURRENT_RELEASE} → ${NEW_RELEASE} (build ${NEW_BUILD}, ${BUMP})"
+
+      - name: Commit version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.php
+          git commit -m "chore: bump version to ${{ steps.version.outputs.release }}"
+          git tag "v${{ steps.version.outputs.release }}"
 
       - name: Create ZIP
         run: |
-          zip -r metalinks.zip metalinks \
-            -x "metalinks/.git/*" \
-            -x "metalinks/.gitignore" \
-            -x "metalinks/.github/*" \
-            -x "metalinks/scripts/*" \
-            -x "metalinks/phpcs.xml" \
-            -x "metalinks/phpunit.xml" \
-            -x "metalinks/composer.json" \
-            -x "metalinks/CLAUDE.md"
+          STAGE="${RUNNER_TEMP}/metalinks"
+          mkdir -p "${STAGE}"
+          rsync -a \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude '.gitignore' \
+            --exclude 'scripts/' \
+            --exclude 'phpcs.xml' \
+            --exclude 'phpunit.xml' \
+            --exclude 'composer.json' \
+            --exclude 'CLAUDE.md' \
+            ./ "${STAGE}/"
+          (cd "${RUNNER_TEMP}" && zip -r "${GITHUB_WORKSPACE}/metalinks.zip" metalinks)
+
+      - name: Push bump and tag
+        run: |
+          git push origin HEAD:main
+          git push origin "v${{ steps.version.outputs.release }}"
 
       - name: Create GitHub release
         env:
@@ -41,5 +106,6 @@ jobs:
           gh release create "v${{ steps.version.outputs.release }}" \
             --repo "${{ github.repository }}" \
             --title "v${{ steps.version.outputs.release }}" \
+            --generate-notes \
             --latest \
             metalinks.zip

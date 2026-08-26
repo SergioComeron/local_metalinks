@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
 # Hook pre-push para local_metalinks.
-# - Ejecuta code sniffer (obligatorio) y tests PHPUnit antes de cada push.
-# - En push a master: bump automático de version.php y commit.
+# Ejecuta code sniffer (obligatorio) y tests PHPUnit antes de cada push.
+# El bump de versión y el GitHub Release los hace el workflow de main.
 #
 # Instalación: bash scripts/install-hooks.sh
 
 set -e
 
-# Capturar refs de stdin antes de que se consuman
-PUSH_REFS=$(cat)
+# Consumir refs de stdin (el protocolo pre-push las envía siempre).
+cat >/dev/null
 
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 PHPCS="${PLUGIN_DIR}/vendor/bin/phpcs"
@@ -18,21 +18,16 @@ PHPCS="${PLUGIN_DIR}/vendor/bin/phpcs"
 # El plugin es un repo standalone (~/moodles/plugins/local_metalinks) symlinkeado
 # dentro de varias instalaciones Moodle, así que el clásico "../.." ya no aplica.
 detect_moodle_root() {
-    # 1. Override manual por variable de entorno.
     if [ -n "${LOCAL_METALINKS_MOODLE_ROOT}" ] && [ -f "${LOCAL_METALINKS_MOODLE_ROOT}/vendor/bin/phpunit" ]; then
         echo "${LOCAL_METALINKS_MOODLE_ROOT}"
         return 0
     fi
-    # 2. Layout clásico: el plugin vive dentro del árbol Moodle (local/metalinks).
     local classic
     classic="$(cd "${PLUGIN_DIR}/../.." 2>/dev/null && pwd)"
     if [ -n "${classic}" ] && [ -f "${classic}/vendor/bin/phpunit" ] && [ -f "${classic}/version.php" ]; then
         echo "${classic}"
         return 0
     fi
-    # 3. Layout standalone: probar instalaciones candidatas conocidas.
-    # Se prefiere la versión más nueva con PHPUnit instalado; las que no lo
-    # tengan se saltan automáticamente.
     local candidates=(
         "${HOME}/moodles/stable_502/moodle"
         "${HOME}/moodles/stable_405/moodle"
@@ -51,8 +46,6 @@ detect_moodle_root() {
 
 MOODLE_ROOT="$(detect_moodle_root || true)"
 PHPUNIT="${MOODLE_ROOT}/vendor/bin/phpunit"
-
-# --- Code sniffer ---
 
 if [ ! -f "${PHPCS}" ]; then
     echo "⚠️  phpcs no encontrado en ${PHPCS}"
@@ -74,8 +67,6 @@ fi
 
 echo "✓ Code style correcto."
 
-# --- PHPUnit ---
-
 if [ -z "${MOODLE_ROOT}" ] || [ ! -f "${PHPUNIT}" ]; then
     echo "⚠️  PHPUnit no encontrado: no se localizó una instalación Moodle con vendor/bin/phpunit."
     echo "   Se omite la ejecución de tests (solo se ha validado el code style)."
@@ -92,7 +83,6 @@ else
 
     if echo "${PHPUNIT_OUTPUT}" | grep -q "initialised for different version"; then
         echo "  Entorno PHPUnit desactualizado. Reinicializando..."
-        # En Moodle 5.x el CLI vive bajo public/; en 4.x en la raíz.
         if [ -f "public/admin/tool/phpunit/cli/init.php" ]; then
             php public/admin/tool/phpunit/cli/init.php 2>&1 | tail -3
         else
@@ -115,86 +105,6 @@ else
     fi
 
     echo "✓ Todos los tests pasan."
-fi
-
-# --- Auto version bump cuando push a master ---
-
-PUSH_TO_MASTER=false
-while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
-    if [[ "$remote_ref" == "refs/heads/master" ]]; then
-        PUSH_TO_MASTER=true
-    fi
-done <<< "$PUSH_REFS"
-
-if [ "$PUSH_TO_MASTER" = true ]; then
-    echo ""
-    echo "▶ Push a master detectado. Comprobando versión..."
-
-    VERSION_FILE="${PLUGIN_DIR}/version.php"
-
-    LAST_COMMIT=$(git -C "${PLUGIN_DIR}" log -1 --pretty=format:"%s")
-    if [[ "$LAST_COMMIT" == chore:\ bump\ version* ]]; then
-        CURRENT_RELEASE=$(grep -E "\\\$plugin->release" "${VERSION_FILE}" | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
-        echo "✓ Versión ya bumpeada (${CURRENT_RELEASE}). Continuando con el push."
-    else
-        CURRENT_RELEASE=$(grep -E "\\\$plugin->release" "${VERSION_FILE}" | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
-        CURRENT_BUILD=$(grep -E '\$plugin->version' "${VERSION_FILE}" | grep -oE '[0-9]{10}')
-
-        git -C "${PLUGIN_DIR}" fetch --tags --quiet 2>/dev/null || true
-
-        LAST_TAG=$(git -C "${PLUGIN_DIR}" describe --tags --abbrev=0 2>/dev/null || echo "")
-        if [ -n "$LAST_TAG" ]; then
-            COMMITS=$(git -C "${PLUGIN_DIR}" log "${LAST_TAG}..HEAD" --pretty=format:"%s" --no-merges)
-        else
-            COMMITS=$(git -C "${PLUGIN_DIR}" log --pretty=format:"%s" --no-merges)
-        fi
-
-        BUMP="patch"
-        FEAT_RE='^[Ff]eat[:(]'
-        while IFS= read -r commit_msg; do
-            if [[ "$commit_msg" =~ $FEAT_RE ]]; then
-                BUMP="minor"
-                break
-            fi
-        done <<< "$COMMITS"
-
-        IFS='.' read -ra PARTS <<< "$CURRENT_RELEASE"
-        MAJOR=${PARTS[0]:-0}
-        MINOR=${PARTS[1]:-0}
-        PATCH=${PARTS[2]:-0}
-
-        if [ "$BUMP" = "minor" ]; then
-            MINOR=$((MINOR + 1))
-            PATCH=0
-        else
-            PATCH=$((PATCH + 1))
-        fi
-        NEW_RELEASE="${MAJOR}.${MINOR}.${PATCH}"
-
-        TODAY=$(date +%Y%m%d)
-        if [[ "$CURRENT_BUILD" == ${TODAY}* ]]; then
-            SEQ="${CURRENT_BUILD: -2}"
-            NEW_BUILD="${TODAY}$(printf '%02d' $((10#$SEQ + 1)))"
-        else
-            NEW_BUILD="${TODAY}00"
-        fi
-
-        echo "   Versión:  ${CURRENT_RELEASE} → ${NEW_RELEASE}  (bump: ${BUMP})"
-        echo "   Build:    ${CURRENT_BUILD} → ${NEW_BUILD}"
-
-        sed -i '' -E "s/(\\\$plugin->version[[:space:]]*=[[:space:]]*)[0-9]{10}/\1${NEW_BUILD}/" "${VERSION_FILE}"
-        sed -i '' -E "s/(\\\$plugin->release[[:space:]]*=[[:space:]]*')[^']+'/\1${NEW_RELEASE}'/" "${VERSION_FILE}"
-
-        git -C "${PLUGIN_DIR}" add version.php
-        git -C "${PLUGIN_DIR}" commit -m "chore: bump version to ${NEW_RELEASE}"
-
-        echo ""
-        echo "✓ version.php bumpeado a ${NEW_RELEASE} y commiteado."
-        echo "  Git no incluye commits del hook en el push actual."
-        echo "  Vuelve a ejecutar: git push origin master"
-        echo ""
-        exit 1
-    fi
 fi
 
 echo "▶ Continuando con el push."

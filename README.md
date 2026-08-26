@@ -48,7 +48,10 @@ Crea la categoría `Metaenlaces (demo)` con un ejemplo de cada incidencia. `--re
 
 ## Desarrollo
 
+El trabajo diario va en **`dev`**. Cada push a **`main`** dispara CI y un GitHub Release (bump de versión + ZIP).
+
 ```bash
+git checkout dev
 composer install
 bash scripts/install-hooks.sh
 vendor/bin/phpcs --standard=phpcs.xml
