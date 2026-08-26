@@ -24,8 +24,6 @@
 
 namespace local_metalinks;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Builds the directed graph of course meta links and the issue list.
  */

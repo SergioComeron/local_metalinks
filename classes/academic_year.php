@@ -24,8 +24,6 @@
 
 namespace local_metalinks;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Normalises academic-year tokens so two courses can be compared.
  */
@@ -95,7 +93,7 @@ class academic_year {
         if ($left === $right) {
             return false;
         }
-        // "2025" vs "2025-26".
+        // Calendar year 2025 is compatible with academic year 2025-26.
         if (str_starts_with($right, $left) || str_starts_with($left, $right)) {
             return false;
         }

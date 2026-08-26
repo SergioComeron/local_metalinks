@@ -56,7 +56,7 @@ fi
 echo "▶ Ejecutando code sniffer..."
 
 cd "${PLUGIN_DIR}"
-"${PHPCS}" --standard=phpcs.xml
+"${PHPCS}" --standard=phpcs.xml -w --runtime-set ignore_warnings_on_exit 0
 
 if [ $? -ne 0 ]; then
     echo ""

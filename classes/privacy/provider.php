@@ -24,8 +24,6 @@
 
 namespace local_metalinks\privacy;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * The plugin does not store personal user data.
  *

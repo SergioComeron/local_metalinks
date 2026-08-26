@@ -8,7 +8,6 @@
     <exclude-pattern>amd/build/*</exclude-pattern>
 
     <arg name="extensions" value="php"/>
-    <arg name="warning-severity" value="0"/>
 
     <rule ref="moodle"/>
 </ruleset>

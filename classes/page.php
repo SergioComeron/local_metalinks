@@ -24,8 +24,6 @@
 
 namespace local_metalinks;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Turns analyser payload + request filters into template data.
  */
