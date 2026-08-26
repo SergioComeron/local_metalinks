@@ -24,6 +24,7 @@ defined('MOODLE_INTERNAL') || die();
  * Tests for meta-link issue detection.
  *
  * @package   local_metalinks
+ * @covers    \local_metalinks\analyser
  * @copyright 2026, Sergio Comerón <info@sergiocomeron.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

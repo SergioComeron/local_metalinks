@@ -24,7 +24,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['pluginname'] = 'Metaenlaces';
 $string['actiondisable'] = 'Desactivar';
 $string['actionenable'] = 'Activar';
 $string['actionenrol'] = 'Métodos de matriculación';
@@ -86,6 +85,7 @@ $string['missingcourse'] = 'Curso inexistente #{$a}';
 $string['nometalinks'] = 'No hay metaenlaces en este sitio.';
 $string['opendashboard'] = 'Abrir mapa';
 $string['pageheading'] = 'Mapa de metaenlaces';
+$string['pluginname'] = 'Metaenlaces';
 $string['pluginname_desc'] = 'Mapa e inspección de las matriculaciones por metaenlace entre cursos.';
 $string['privacy:metadata'] = 'El plugin de metaenlaces no almacena datos personales.';
 $string['setting_maxgraphnodes'] = 'Máximo de cursos en el grafo';

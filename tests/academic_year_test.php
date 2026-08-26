@@ -24,6 +24,7 @@ defined('MOODLE_INTERNAL') || die();
  * Tests for academic year extraction.
  *
  * @package   local_metalinks
+ * @covers    \local_metalinks\academic_year
  * @copyright 2026, Sergio Comerón <info@sergiocomeron.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

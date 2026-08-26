@@ -24,7 +24,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['pluginname'] = 'Course meta links';
 $string['actiondisable'] = 'Disable';
 $string['actionenable'] = 'Enable';
 $string['actionenrol'] = 'Enrolment methods';
@@ -86,6 +85,7 @@ $string['missingcourse'] = 'Missing course #{$a}';
 $string['nometalinks'] = 'There are no course meta links on this site.';
 $string['opendashboard'] = 'Open map';
 $string['pageheading'] = 'Course meta-link map';
+$string['pluginname'] = 'Course meta links';
 $string['pluginname_desc'] = 'Map and inspect course meta-link enrolments across the site.';
 $string['privacy:metadata'] = 'The Course meta links plugin does not store any personal data.';
 $string['setting_maxgraphnodes'] = 'Maximum courses in the graph';
