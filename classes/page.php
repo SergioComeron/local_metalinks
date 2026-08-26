@@ -75,12 +75,12 @@ class page {
         }
 
         $kpis = [
-            $this->kpi('links', $stats['links'], 'primary'),
-            $this->kpi('courses', $stats['courses'], 'info'),
-            $this->kpi('problems', $stats['problems'], $stats['problems'] ? 'danger' : 'success'),
-            $this->kpi('cycles', $stats['bytype'][analyser::ISSUE_CYCLE] ?? 0, 'danger'),
-            $this->kpi('crossyear', $stats['bytype'][analyser::ISSUE_CROSSYEAR] ?? 0, 'warning'),
-            $this->kpi('longchain', $stats['bytype'][analyser::ISSUE_LONGCHAIN] ?? 0, 'info'),
+            $this->kpi('links', $stats['links']),
+            $this->kpi('courses', $stats['courses']),
+            $this->kpi('problems', $stats['problems']),
+            $this->kpi('cycles', $stats['bytype'][analyser::ISSUE_CYCLE] ?? 0),
+            $this->kpi('crossyear', $stats['bytype'][analyser::ISSUE_CROSSYEAR] ?? 0),
+            $this->kpi('longchain', $stats['bytype'][analyser::ISSUE_LONGCHAIN] ?? 0),
         ];
 
         $nodecount = count($payload['nodes']);
@@ -218,20 +218,17 @@ class page {
     }
 
     /**
-     * KPI card payload.
+     * KPI payload.
      *
      * @param string $key Language suffix after kpi_.
      * @param int $value Counter.
-     * @param string $tone Bootstrap tone.
      * @return array
      */
-    protected function kpi(string $key, int $value, string $tone): array {
+    protected function kpi(string $key, int $value): array {
         return [
             'key' => $key,
             'label' => get_string('kpi_' . $key, 'local_metalinks'),
             'value' => $value,
-            'tone' => $tone,
-            'hasvalue' => $value > 0,
         ];
     }
 }

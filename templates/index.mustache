@@ -31,7 +31,7 @@
         "truncatedmsg": "",
         "canmanage": true,
         "graphjson": "{}",
-        "kpis": [{"key": "links", "label": "Meta links", "value": 3, "tone": "primary"}],
+        "kpis": [{"key": "links", "label": "Meta links", "value": 3}],
         "categoryoptions": [{"id": 0, "name": "All", "selected": true}],
         "issuetypeoptions": [{"value": "", "label": "All types", "selected": true}],
         "legend": [{"type": "cycle", "label": "Cycle", "help": "A loop."}],
@@ -43,7 +43,7 @@
         <div class="local-metalinks-filters__row">
             <label class="local-metalinks-filters__field">
                 <span>{{#str}}filtercategory, local_metalinks{{/str}}</span>
-                <select name="categoryid" class="custom-select">
+                <select name="categoryid" class="form-select form-control">
                     {{#categoryoptions}}
                         <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
                     {{/categoryoptions}}
@@ -57,7 +57,7 @@
             </label>
             <label class="local-metalinks-filters__field">
                 <span>{{#str}}filterissuetype, local_metalinks{{/str}}</span>
-                <select name="issuetype" class="custom-select">
+                <select name="issuetype" class="form-select form-control">
                     {{#issuetypeoptions}}
                         <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/issuetypeoptions}}
@@ -77,14 +77,14 @@
         </div>
     </form>
 
-    <div class="local-metalinks-kpis">
+    <ul class="local-metalinks-kpis">
         {{#kpis}}
-            <div class="local-metalinks-kpi local-metalinks-kpi--{{tone}}">
-                <div class="local-metalinks-kpi__value">{{value}}</div>
-                <div class="local-metalinks-kpi__label">{{label}}</div>
-            </div>
+            <li class="local-metalinks-kpi">
+                <span class="local-metalinks-kpi__value">{{value}}</span>
+                <span class="local-metalinks-kpi__label">{{label}}</span>
+            </li>
         {{/kpis}}
-    </div>
+    </ul>
 
     <section class="local-metalinks-graphcard">
         <header class="local-metalinks-graphcard__head">
@@ -157,9 +157,12 @@
                                 </td>
                                 <td>{{yearlabel}}</td>
                                 <td>
-                                    <span class="badge badge-{{#enabled}}success{{/enabled}}{{^enabled}}secondary{{/enabled}}">
-                                        {{statuslabel}}
-                                    </span>
+                                    {{#enabled}}
+                                        <span class="badge bg-success text-bg-success text-white">{{statuslabel}}</span>
+                                    {{/enabled}}
+                                    {{^enabled}}
+                                        <span class="badge bg-secondary text-bg-secondary text-white">{{statuslabel}}</span>
+                                    {{/enabled}}
                                 </td>
                                 <td>
                                     {{#badges}}

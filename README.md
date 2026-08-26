@@ -1,5 +1,7 @@
 # local_metalinks
 
+[![Moodle Plugin CI](https://github.com/SergioComeron/local_metalinks/actions/workflows/ci.yml/badge.svg)](https://github.com/SergioComeron/local_metalinks/actions/workflows/ci.yml)
+
 Plugin local de Moodle que dibuja el mapa de matriculaciones por **metaenlace** (`enrol_meta`) entre cursos y señala los problemas típicos:
 
 - ciclos (A→B y B→A, o bucles más largos)
