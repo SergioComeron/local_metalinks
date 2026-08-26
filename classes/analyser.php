@@ -112,6 +112,40 @@ class analyser {
     }
 
     /**
+     * Structural problems worth warning about when a meta instance is saved.
+     *
+     * Visible origin is omitted: it is a convention, not a broken link, and
+     * would fire on almost every new classroom before the origin is hidden.
+     *
+     * @return string[]
+     */
+    public static function issues_to_warn(): array {
+        return [
+            self::ISSUE_CYCLE,
+            self::ISSUE_CROSSYEAR,
+            self::ISSUE_DUPLICATE,
+            self::ISSUE_BROKEN,
+            self::ISSUE_LONGCHAIN,
+        ];
+    }
+
+    /**
+     * Issue types for one enrol instance after analysing the whole graph.
+     *
+     * @param int $enrolid Enrol record id.
+     * @return string[]
+     */
+    public function issues_for_enrol(int $enrolid): array {
+        $payload = $this->build();
+        foreach ($payload['links'] as $row) {
+            if ((int) $row['id'] === $enrolid) {
+                return $row['issues'];
+            }
+        }
+        return [];
+    }
+
+    /**
      * Fetch every meta enrolment with origin and destination course fields.
      *
      * @return array

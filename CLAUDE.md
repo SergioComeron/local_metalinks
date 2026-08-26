@@ -43,6 +43,7 @@ npx grunt amd --root=local/metalinks
 ## Arquitectura
 
 - `classes/analyser.php` — carga `{enrol}` `enrol='meta'`, extrae año académico y clasifica incidencias.
+- `classes/observer.php` — aviso al crear/editar un metaenlace con problemas estructurales.
 - `classes/academic_year.php` — parseo puro de año (categoría, shortname, fullname, idnumber, regex extra).
 - `classes/page.php` — contexto Mustache.
 - `amd/src/graph.js` — grafo SVG propio (layout por capas, pan/zoom). Sin vis-network.

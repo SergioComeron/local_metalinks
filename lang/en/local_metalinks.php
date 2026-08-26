@@ -35,6 +35,7 @@ $string['colstatus'] = 'Status';
 $string['colyear'] = 'Year';
 $string['confirmdisable'] = 'Disable this meta link? Students will no longer be synchronised from the origin course.';
 $string['confirmenable'] = 'Enable this meta link? Students from the origin course will be synchronised into the destination.';
+$string['createwarning'] = 'This meta link has problems: {$a->issues}. <a href="{$a->url}">Review it on the map</a>.';
 $string['disabledok'] = 'Meta link disabled.';
 $string['enabledok'] = 'Meta link enabled.';
 $string['filterapply'] = 'Apply';

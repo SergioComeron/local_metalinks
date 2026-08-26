@@ -35,6 +35,7 @@ $string['colstatus'] = 'Estado';
 $string['colyear'] = 'Año';
 $string['confirmdisable'] = '¿Desactivar este metaenlace? Los alumnos dejarán de sincronizarse desde el curso origen.';
 $string['confirmenable'] = '¿Activar este metaenlace? Los alumnos del curso origen se sincronizarán en el destino.';
+$string['createwarning'] = 'Este metaenlace tiene problemas: {$a->issues}. <a href="{$a->url}">Revisarlo en el mapa</a>.';
 $string['disabledok'] = 'Metaenlace desactivado.';
 $string['enabledok'] = 'Metaenlace activado.';
 $string['filterapply'] = 'Aplicar';
