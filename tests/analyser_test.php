@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
 
+#[CoversClass(analyser::class)]
 /**
  * Tests for meta-link issue detection.
  *
@@ -28,7 +29,6 @@ defined('MOODLE_INTERNAL') || die();
  * @copyright 2026, Sergio Comerón <info@sergiocomeron.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[CoversClass(analyser::class)]
 final class analyser_test extends \advanced_testcase {
     public function test_build_with_no_meta_links(): void {
         $this->resetAfterTest();

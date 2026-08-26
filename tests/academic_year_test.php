@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
 
+#[CoversClass(academic_year::class)]
 /**
  * Tests for academic year extraction.
  *
@@ -28,7 +29,6 @@ defined('MOODLE_INTERNAL') || die();
  * @copyright 2026, Sergio Comerón <info@sergiocomeron.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[CoversClass(academic_year::class)]
 final class academic_year_test extends \basic_testcase {
     public function test_extracts_academic_year_from_fullname(): void {
         $this->assertEquals('2025-26', academic_year::extract(['Álgebra 2025-26']));
