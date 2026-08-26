@@ -1,0 +1,107 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * English language strings for local_metalinks.
+ *
+ * @package   local_metalinks
+ * @copyright 2026, Sergio Comerón <info@sergiocomeron.com>
+ * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['pluginname'] = 'Course meta links';
+$string['pluginname_desc'] = 'Map and inspect course meta-link enrolments across the site.';
+$string['privacy:metadata'] = 'The Course meta links plugin does not store any personal data.';
+
+$string['metalinks:view'] = 'View the course meta-link map';
+$string['metalinks:manage'] = 'Enable or disable course meta-link enrolments from the map';
+
+$string['pageheading'] = 'Course meta-link map';
+$string['filterheading'] = 'Filters';
+$string['filtercategory'] = 'Category';
+$string['filtercategory_all'] = 'All categories';
+$string['filtercourse'] = 'Course id';
+$string['filtersearch'] = 'Search';
+$string['filtersearch_placeholder'] = 'Name, short name or year';
+$string['filterproblems'] = 'Problems only';
+$string['filterissuetype'] = 'Issue type';
+$string['filterissuetype_all'] = 'All types';
+$string['filterapply'] = 'Apply';
+$string['filterreset'] = 'Reset';
+
+$string['graphheading'] = 'Relationships';
+$string['graphhelp'] = 'Arrows show where enrolments flow: origin → destination. Drag to pan, scroll to zoom.';
+$string['graphempty'] = 'No meta links match the current filters.';
+$string['graphtruncated'] = 'The graph shows the {$a->shown} highest-priority courses out of {$a->total} (limit {$a->limit}). Narrow the filters to see the rest.';
+$string['graphselected'] = 'Selected course';
+$string['graphfocus'] = 'Show neighbourhood';
+$string['legendheading'] = 'Legend';
+$string['legend_ok'] = 'No issue';
+$string['legend_source'] = 'Origin (students leave this course)';
+$string['legend_dest'] = 'Destination (students arrive here)';
+$string['legend_hidden'] = 'Hidden course';
+$string['nometalinks'] = 'There are no course meta links on this site.';
+
+$string['tableheading'] = 'Meta-link instances';
+$string['colsource'] = 'Origin';
+$string['coldest'] = 'Destination';
+$string['colyear'] = 'Year';
+$string['colstatus'] = 'Status';
+$string['colissues'] = 'Issues';
+$string['colactions'] = 'Actions';
+$string['statusenabled'] = 'Enabled';
+$string['statusdisabled'] = 'Disabled';
+$string['actionenrol'] = 'Enrolment methods';
+$string['actiondisable'] = 'Disable';
+$string['actionenable'] = 'Enable';
+$string['confirmdisable'] = 'Disable this meta link? Students will no longer be synchronised from the origin course.';
+$string['confirmenable'] = 'Enable this meta link? Students from the origin course will be synchronised into the destination.';
+$string['disabledok'] = 'Meta link disabled.';
+$string['enabledok'] = 'Meta link enabled.';
+$string['missingcourse'] = 'Missing course #{$a}';
+$string['yearunknown'] = '—';
+
+$string['kpi_links'] = 'Meta links';
+$string['kpi_courses'] = 'Courses';
+$string['kpi_problems'] = 'With issues';
+$string['kpi_cycles'] = 'Cycles';
+$string['kpi_crossyear'] = 'Other year';
+$string['kpi_longchain'] = 'Chains';
+
+$string['issue_cycle'] = 'Cycle';
+$string['issue_cycle_help'] = 'The origin and destination feed each other (A→B and B→A, or a longer loop).';
+$string['issue_crossyear'] = 'Other year';
+$string['issue_crossyear_help'] = 'Origin and destination belong to different academic years.';
+$string['issue_duplicate'] = 'Duplicate';
+$string['issue_duplicate_help'] = 'More than one meta enrolment exists for the same origin → destination pair.';
+$string['issue_broken'] = 'Broken';
+$string['issue_broken_help'] = 'The origin course no longer exists.';
+$string['issue_disabled'] = 'Disabled';
+$string['issue_disabled_help'] = 'The meta enrolment method is disabled.';
+$string['issue_longchain'] = 'Chain';
+$string['issue_longchain_help'] = 'Enrolments hop through three or more courses (A→B→C).';
+$string['issue_sourcevisible'] = 'Visible origin';
+$string['issue_sourcevisible_help'] = 'The origin course is still visible. In the usual classroom pattern the origin is hidden.';
+
+$string['setting_yearregex'] = 'Extra year regular expression';
+$string['setting_yearregex_help'] = 'Optional regex with one capturing group, used when the built-in year patterns do not match. Applied to the category path, short name, id number and full name.';
+$string['setting_maxgraphnodes'] = 'Maximum courses in the graph';
+$string['setting_maxgraphnodes_help'] = 'When more courses would be drawn, the graph keeps issue-related courses first and the table still lists every filtered link.';
+
+$string['settingslink'] = 'Open meta-link map';
+$string['opendashboard'] = 'Open map';

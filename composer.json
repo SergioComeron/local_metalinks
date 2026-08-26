@@ -1,0 +1,12 @@
+{
+    "name": "sergiocomeron/moodle-local_metalinks",
+    "description": "Moodle local plugin to map course meta-link enrolments",
+    "require-dev": {
+        "moodlehq/moodle-cs": "*"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

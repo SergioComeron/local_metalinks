@@ -1,0 +1,192 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_metalinks/index
+
+    Site-wide map of course meta-link enrolments.
+
+    Example context (json):
+    {
+        "pageurl": "/local/metalinks/index.php",
+        "reseturl": "/local/metalinks/index.php",
+        "search": "",
+        "courseid": 0,
+        "problemsonly": false,
+        "haslinks": true,
+        "hasnodes": true,
+        "truncatedmsg": "",
+        "canmanage": true,
+        "graphjson": "{}",
+        "kpis": [{"key": "links", "label": "Meta links", "value": 3, "tone": "primary"}],
+        "categoryoptions": [{"id": 0, "name": "All", "selected": true}],
+        "issuetypeoptions": [{"value": "", "label": "All types", "selected": true}],
+        "legend": [{"type": "cycle", "label": "Cycle", "help": "A loop."}],
+        "links": []
+    }
+}}
+<div class="local-metalinks">
+    <form method="get" action="{{pageurl}}" class="local-metalinks-filters">
+        <div class="local-metalinks-filters__row">
+            <label class="local-metalinks-filters__field">
+                <span>{{#str}}filtercategory, local_metalinks{{/str}}</span>
+                <select name="categoryid" class="custom-select">
+                    {{#categoryoptions}}
+                        <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                    {{/categoryoptions}}
+                </select>
+            </label>
+            <label class="local-metalinks-filters__field local-metalinks-filters__field--grow">
+                <span>{{#str}}filtersearch, local_metalinks{{/str}}</span>
+                <input type="text" name="search" value="{{search}}"
+                       placeholder="{{#str}}filtersearch_placeholder, local_metalinks{{/str}}"
+                       class="form-control">
+            </label>
+            <label class="local-metalinks-filters__field">
+                <span>{{#str}}filterissuetype, local_metalinks{{/str}}</span>
+                <select name="issuetype" class="custom-select">
+                    {{#issuetypeoptions}}
+                        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                    {{/issuetypeoptions}}
+                </select>
+            </label>
+            <label class="local-metalinks-filters__check">
+                <input type="checkbox" name="problemsonly" value="1" {{#problemsonly}}checked{{/problemsonly}}>
+                {{#str}}filterproblems, local_metalinks{{/str}}
+            </label>
+            {{#courseid}}
+                <input type="hidden" name="courseid" value="{{courseid}}">
+            {{/courseid}}
+            <div class="local-metalinks-filters__actions">
+                <button type="submit" class="btn btn-primary">{{#str}}filterapply, local_metalinks{{/str}}</button>
+                <a href="{{reseturl}}" class="btn btn-secondary">{{#str}}filterreset, local_metalinks{{/str}}</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="local-metalinks-kpis">
+        {{#kpis}}
+            <div class="local-metalinks-kpi local-metalinks-kpi--{{tone}}">
+                <div class="local-metalinks-kpi__value">{{value}}</div>
+                <div class="local-metalinks-kpi__label">{{label}}</div>
+            </div>
+        {{/kpis}}
+    </div>
+
+    <section class="local-metalinks-graphcard">
+        <header class="local-metalinks-graphcard__head">
+            <div>
+                <h3>{{#str}}graphheading, local_metalinks{{/str}}</h3>
+                <p>{{#str}}graphhelp, local_metalinks{{/str}}</p>
+            </div>
+            <div class="local-metalinks-graphcard__tools">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-metalinks="zoom-out">−</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-metalinks="fit">
+                    {{#str}}filterreset, local_metalinks{{/str}}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-metalinks="zoom-in">+</button>
+            </div>
+        </header>
+        {{#truncatedmsg}}
+            <div class="alert alert-info">{{truncatedmsg}}</div>
+        {{/truncatedmsg}}
+        {{^hasnodes}}
+            <div class="local-metalinks-empty">
+                {{#haslinks}}{{#str}}graphempty, local_metalinks{{/str}}{{/haslinks}}
+                {{^haslinks}}{{#str}}nometalinks, local_metalinks{{/str}}{{/haslinks}}
+            </div>
+        {{/hasnodes}}
+        <div class="local-metalinks-graphwrap {{^hasnodes}}d-none{{/hasnodes}}">
+            <div id="local-metalinks-graph" class="local-metalinks-graph" role="img"
+                 aria-label="{{#str}}graphheading, local_metalinks{{/str}}"></div>
+            <aside id="local-metalinks-detail" class="local-metalinks-detail" hidden></aside>
+        </div>
+        <ul class="local-metalinks-legend">
+            <li><span class="local-metalinks-swatch local-metalinks-swatch--ok"></span>{{#str}}legend_ok, local_metalinks{{/str}}</li>
+            {{#legend}}
+                <li title="{{help}}">
+                    <span class="local-metalinks-swatch local-metalinks-swatch--{{type}}"></span>{{label}}
+                </li>
+            {{/legend}}
+            <li><span class="local-metalinks-swatch local-metalinks-swatch--hidden"></span>{{#str}}legend_hidden, local_metalinks{{/str}}</li>
+        </ul>
+    </section>
+
+    {{#haslinks}}
+        <section class="local-metalinks-tablecard">
+            <h3>{{#str}}tableheading, local_metalinks{{/str}}</h3>
+            <div class="table-responsive">
+                <table class="table table-hover local-metalinks-table" id="local-metalinks-table">
+                    <thead>
+                        <tr>
+                            <th>{{#str}}colsource, local_metalinks{{/str}}</th>
+                            <th>{{#str}}coldest, local_metalinks{{/str}}</th>
+                            <th>{{#str}}colyear, local_metalinks{{/str}}</th>
+                            <th>{{#str}}colstatus, local_metalinks{{/str}}</th>
+                            <th>{{#str}}colissues, local_metalinks{{/str}}</th>
+                            <th>{{#str}}colactions, local_metalinks{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#links}}
+                            <tr data-enrolid="{{id}}" data-sourceid="{{sourceid}}" data-destid="{{destid}}"
+                                class="{{#hasissues}}local-metalinks-row--issue{{/hasissues}}">
+                                <td>
+                                    {{#sourceurl}}
+                                        <a href="{{{sourceurl}}}">{{sourceshortname}}</a>
+                                    {{/sourceurl}}
+                                    {{^sourceurl}}<span class="text-muted">{{sourceshortname}}</span>{{/sourceurl}}
+                                    <div class="small text-muted">{{sourcefullname}}</div>
+                                </td>
+                                <td>
+                                    <a href="{{{desturl}}}">{{destshortname}}</a>
+                                    <div class="small text-muted">{{destfullname}}</div>
+                                </td>
+                                <td>{{yearlabel}}</td>
+                                <td>
+                                    <span class="badge badge-{{#enabled}}success{{/enabled}}{{^enabled}}secondary{{/enabled}}">
+                                        {{statuslabel}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{#badges}}
+                                        <span class="local-metalinks-badge local-metalinks-badge--{{type}}" title="{{title}}">{{label}}</span>
+                                    {{/badges}}
+                                </td>
+                                <td class="local-metalinks-actions">
+                                    <a href="{{{enrolurl}}}">{{#str}}actionenrol, local_metalinks{{/str}}</a>
+                                    {{#canmanage}}
+                                        {{#enabled}}
+                                            <a href="{{{disableurl}}}" data-confirm="{{#str}}confirmdisable, local_metalinks{{/str}}">
+                                                {{#str}}actiondisable, local_metalinks{{/str}}
+                                            </a>
+                                        {{/enabled}}
+                                        {{^enabled}}
+                                            <a href="{{{enableurl}}}" data-confirm="{{#str}}confirmenable, local_metalinks{{/str}}">
+                                                {{#str}}actionenable, local_metalinks{{/str}}
+                                            </a>
+                                        {{/enabled}}
+                                    {{/canmanage}}
+                                </td>
+                            </tr>
+                        {{/links}}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {{/haslinks}}
+</div>
+<script type="application/json" id="local-metalinks-data">{{{graphjson}}}</script>
