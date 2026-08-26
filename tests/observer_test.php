@@ -52,6 +52,7 @@ final class observer_test extends \advanced_testcase {
         $this->add_meta($one, $two->id);
         $enrolid = $this->add_meta($two, $one->id);
 
+        $sink = $this->redirectMessages();
         $reported = observer::warn_if_needed($enrolid, 'meta');
         $this->assertContains(analyser::ISSUE_CYCLE, $reported);
 
@@ -60,6 +61,32 @@ final class observer_test extends \advanced_testcase {
         $html = $notifications[0]->get_message();
         $this->assertStringContainsString(get_string('issue_cycle', 'local_metalinks'), $html);
         $this->assertStringContainsString('/local/metalinks/index.php', $html);
+
+        $messages = $sink->get_messages();
+        $this->assertNotEmpty($messages);
+        $this->assertStringContainsString('W-CY', $messages[0]->smallmessage);
+    }
+
+    public function test_teacher_page_warning_has_no_map_link(): void {
+        $this->resetAfterTest();
+        $category = $this->getDataGenerator()->create_category(['name' => 'Grado 2025-26']);
+        $one = $this->course($category->id, 'W-T-A', 'Ciclo A 2025-26', 0);
+        $two = $this->course($category->id, 'W-T-B', 'Ciclo B 2025-26', 1);
+        $this->add_meta($one, $two->id);
+        $enrolid = $this->add_meta($two, $one->id);
+
+        $teacher = $this->getDataGenerator()->create_and_enrol($two, 'editingteacher');
+        $this->setUser($teacher);
+
+        $sink = $this->redirectMessages();
+        $reported = observer::warn_if_needed($enrolid, 'meta');
+        $this->assertContains(analyser::ISSUE_CYCLE, $reported);
+
+        $html = \core\notification::fetch()[0]->get_message();
+        $this->assertStringContainsString(get_string('issue_cycle', 'local_metalinks'), $html);
+        $this->assertStringNotContainsString('/local/metalinks/index.php', $html);
+
+        $this->assertNotEmpty($sink->get_messages());
     }
 
     public function test_crossyear_warns_on_create(): void {
@@ -94,7 +121,9 @@ final class observer_test extends \advanced_testcase {
         $enrolid = $this->add_meta($dest, $source->id);
         $record = $DB->get_record('enrol', ['id' => $enrolid], '*', MUST_EXIST);
 
+        $sink = $this->redirectMessages();
         \core\event\enrol_instance_created::create_from_record($record)->trigger();
+        $sink->close();
 
         $notifications = \core\notification::fetch();
         $this->assertNotEmpty($notifications);

@@ -33,7 +33,10 @@ Después, **Administración del sitio → Notificaciones** (o `php admin/cli/upg
 
 Filtros: categoría, búsqueda, tipo de incidencia, solo problemas. Clic en un curso del grafo para ver su vecindario. Desde la tabla se puede ir a los métodos de matriculación del destino y, con la capacidad `local/metalinks:manage`, activar o desactivar el método.
 
-Al añadir o editar un metaenlace, si hay ciclo, convocatoria cruzada, duplicado, cadena o origen inexistente, aparece un aviso en la página con enlace al mapa.
+Al añadir o editar un metaenlace con ciclo, convocatoria cruzada, duplicado, cadena u origen inexistente:
+
+- quien lo guarda ve un aviso en **Métodos de matriculación** (sin enlace al mapa, salvo que pueda verlo)
+- quienes tienen `local/metalinks:view` reciben una notificación en la campana, con enlace al mapa
 
 Ajustes extra (regex de año, tope de nodos del grafo) en **Administración del sitio → Plugins → Plugins locales → Metaenlaces**.
 
