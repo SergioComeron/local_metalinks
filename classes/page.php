@@ -171,6 +171,7 @@ class page {
 
         $disableurl = new \moodle_url($actionurl, ['action' => 'disable']);
         $enableurl = new \moodle_url($actionurl, ['action' => 'enable']);
+        $notifyurl = new \moodle_url($actionurl, ['action' => 'notify']);
 
         $sourceyear = $row['sourceyear'] ?: get_string('yearunknown', 'local_metalinks');
         $destyear = $row['destyear'] ?: get_string('yearunknown', 'local_metalinks');
@@ -198,6 +199,7 @@ class page {
             'canmanage' => $canmanage,
             'disableurl' => $disableurl->out(false),
             'enableurl' => $enableurl->out(false),
+            'notifyurl' => $notifyurl->out(false),
             'broken' => $row['broken'],
         ];
     }

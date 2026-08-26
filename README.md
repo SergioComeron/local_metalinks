@@ -37,6 +37,7 @@ Al añadir o editar un metaenlace con ciclo, convocatoria cruzada, duplicado, ca
 
 - quien lo guarda ve un aviso en **Métodos de matriculación** (sin enlace al mapa, salvo que pueda verlo)
 - quienes tienen `local/metalinks:view` reciben una notificación en la campana, con enlace al mapa
+- desde el mapa, **Avisar al profesorado** envía un mensaje (correo) a los profesores con edición del origen y del destino; el enlace va a métodos de matriculación, no al mapa
 
 Ajustes extra (regex de año, tope de nodos del grafo) en **Administración del sitio → Plugins → Plugins locales → Metaenlaces**.
 

@@ -182,6 +182,11 @@
                                                 {{#str}}actionenable, local_metalinks{{/str}}
                                             </a>
                                         {{/enabled}}
+                                        {{#hasissues}}
+                                            <a href="{{{notifyurl}}}" data-confirm="{{#str}}confirmnotify, local_metalinks{{/str}}">
+                                                {{#str}}actionnotify, local_metalinks{{/str}}
+                                            </a>
+                                        {{/hasissues}}
                                     {{/canmanage}}
                                 </td>
                             </tr>

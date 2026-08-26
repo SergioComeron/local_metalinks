@@ -58,6 +58,23 @@ if ($action && $instanceid) {
         $plugin->update_status($instance, ENROL_INSTANCE_ENABLED);
         redirect($pageurl, get_string('enabledok', 'local_metalinks'), null, \core\output\notification::NOTIFY_SUCCESS);
     }
+    if ($action === 'notify') {
+        $sent = (new \local_metalinks\teacher_notifier())->notify($instanceid);
+        if ($sent) {
+            redirect(
+                $pageurl,
+                get_string('notifyok', 'local_metalinks', $sent),
+                null,
+                \core\output\notification::NOTIFY_SUCCESS
+            );
+        }
+        redirect(
+            $pageurl,
+            get_string('notifynone', 'local_metalinks'),
+            null,
+            \core\output\notification::NOTIFY_WARNING
+        );
+    }
 }
 
 $PAGE->set_url($pageurl);
